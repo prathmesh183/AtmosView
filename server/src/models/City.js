@@ -2,7 +2,8 @@ import mongoose from 'mongoose';
 
 const citySchema = new mongoose.Schema(
   {
-    openWeatherId: { type: Number, required: true, unique: true },
+    owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    openWeatherId: { type: Number, required: true },
     name: { type: String, required: true, trim: true },
     country: { type: String, required: true },
     weather: {
@@ -21,4 +22,8 @@ const citySchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+// Each user can track a city once.
+citySchema.index({ owner: 1, openWeatherId: 1 }, { unique: true });
+
 export default mongoose.model('City', citySchema);
+

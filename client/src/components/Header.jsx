@@ -1,4 +1,4 @@
-﻿export default function Header() {
+﻿export default function Header({ onLogout }) {
   return (
     <header className="border-b border-slate-300/70 px-5 py-4">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
@@ -10,8 +10,9 @@
           </svg>
           AtmosView
         </a>
-        <p className="text-sm text-slate-500">Updated every hour</p>
+        {onLogout && <button onClick={onLogout} className="cursor-pointer text-sm underline">Log out</button>}
       </div>
     </header>
   );
 }
+

@@ -13,7 +13,7 @@ function pageMood(city) {
   return hour < 8 || hour >= 17 ? 'dusk' : 'day';
 }
 
-export default function App() {
+export default function App({ onLogout }) {
   const [cities, setCities] = useState([]);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
@@ -80,7 +80,7 @@ export default function App() {
 
   return (
     <div className={`page ${pageMood(cities[0])} ${stormy ? 'stormy' : ''} flex min-h-screen flex-col`}>
-      <Header />
+      <Header onLogout={onLogout} />
       <main className="flex-1 px-5 py-12">
         <div className="mx-auto max-w-5xl">
           <h1 className="max-w-xl text-4xl font-bold tracking-tighter sm:text-5xl">Weather for the cities you follow.</h1>
@@ -113,3 +113,4 @@ export default function App() {
     </div>
   );
 }
+

@@ -49,4 +49,7 @@ Run `npm test` inside `server` and inside `client`.
 - The API key stays on the server.
 
 ## Limitations
-No user authentication yet, so all visitors share one city list. The cache and hourly job assume a single server.
+The cache and hourly job assume a single server.
+
+## Authentication
+POST /api/auth/register and /api/auth/login take an email and password and return a JWT. City and weather routes require it as a Bearer token. Passwords are hashed with bcrypt. The token is kept in localStorage, which is simple but exposed to script injection; an httpOnly cookie would be safer in production.
