@@ -1,0 +1,59 @@
+﻿const DAY = 86400;
+
+// Where the sun (or moon) is along its path right now, from 0 to 1.
+function skyPosition({ sunrise, sunset }) {
+  const since = (((Date.now() / 1000 - sunrise) % DAY) + DAY) % DAY;
+  const length = sunset - sunrise;
+  const isDay = since < length;
+  const progress = isDay ? since / length : (since - length) / (DAY - length);
+  return { isDay, progress };
+}
+
+function colours(condition, isDay, progress) {
+  if (!isDay) return ['#0b1430', '#34477a'];
+  if (['Rain', 'Drizzle', 'Thunderstorm'].includes(condition)) return ['#3f4f66', '#8ea1b5'];
+  if (condition !== 'Clear') return ['#71859c', '#c9d3db'];
+  if (progress < 0.1 || progress > 0.9) return ['#55598f', '#f4ad6a'];
+  return ['#3d86c6', '#c3e3ee'];
+}
+
+export default function Sky({ city }) {
+  const { condition, description } = city.weather;
+  const { isDay, progress } = skyPosition(city.weather);
+  const [top, bottom] = colours(condition, isDay, progress);
+  const x = 30 + 240 * progress;
+  const y = 145 - 105 * Math.sin(Math.PI * progress);
+  const wet = ['Rain', 'Drizzle', 'Thunderstorm'].includes(condition);
+  const snowy = condition === 'Snow';
+  const id = `sky-${city._id}`;
+
+  return (
+    <svg viewBox="0 0 300 180" className="block w-full" role="img" aria-label={`${description}, ${isDay ? 'daytime' : 'night'}`}>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={top} />
+          <stop offset="1" stopColor={bottom} />
+        </linearGradient>
+      </defs>
+      <rect width="300" height="180" fill={`url(#${id})`} />
+      <path d="M30 145 C80 5 220 5 270 145" fill="none" stroke="white" strokeOpacity="0.35" strokeDasharray="2 6" />
+      {!isDay && [[40, 30], [90, 62], [150, 22], [215, 48], [262, 28], [122, 96]].map(([cx, cy]) => (
+        <circle key={cx} cx={cx} cy={cy} r="1.2" fill="white" />
+      ))}
+      <circle cx={x} cy={y} r="28" fill={isDay ? '#ffe3a1' : '#dce6ff'} opacity="0.22" />
+      <circle cx={x} cy={y} r="15" fill={isDay ? '#ffd36b' : '#eef2ff'} />
+      {condition !== 'Clear' && (
+        <g fill="white" opacity={isDay ? 0.85 : 0.3}>
+          <path d="M50 92a18 18 0 0 1 30-16 24 24 0 0 1 44 6 14 14 0 0 1 2 28H56a10 10 0 0 1-6-18z" />
+          <path d="M172 70a14 14 0 0 1 24-12 19 19 0 0 1 35 5 11 11 0 0 1 1 22h-54a8 8 0 0 1-6-15z" />
+        </g>
+      )}
+      {(wet || snowy) && [62, 80, 98, 116, 184, 202, 220].map((dx, i) => (
+        <line key={dx} x1={dx} y1={118 + (i % 2) * 8} x2={dx - (snowy ? 0 : 5)} y2={snowy ? 119 + (i % 2) * 8 : 134 + (i % 2) * 8}
+          stroke="white" strokeWidth={snowy ? 5 : 2} strokeLinecap="round" />
+      ))}
+      <path d="M0 158 C60 135 110 150 160 156 S250 138 300 150 V180 H0Z" fill="#15212f" opacity="0.35" />
+      <path d="M0 170 C70 152 140 176 210 164 S280 162 300 168 V180 H0Z" fill="#15212f" opacity="0.6" />
+    </svg>
+  );
+}

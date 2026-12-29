@@ -1,0 +1,7 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..700&display=swap');
+@import "tailwindcss";
+
+@theme { --font-sans: "Bricolage Grotesque", system-ui, sans-serif; }
+body { background: #e9edf0; color: #15212f; }
+dialog { margin: auto; }
+dialog::backdrop { background: rgb(12 22 36 / 0.6); }
