@@ -1,5 +1,7 @@
 ﻿import { useEffect, useState } from 'react';
 import { request } from './api.js';
+import Header from './components/Header.jsx';
+import Footer from './components/Footer.jsx';
 import CityCard from './components/CityCard.jsx';
 import CityDetails from './components/CityDetails.jsx';
 
@@ -49,10 +51,12 @@ export default function App() {
   }
 
   return (
-    <main className="min-h-screen px-5 py-12">
+    <div className="flex min-h-screen flex-col">
+    <Header />
+    <main className="flex-1 px-5 py-12">
       <div className="mx-auto max-w-5xl">
-        <h1 className="text-5xl font-bold tracking-tighter">AtmosView</h1>
-        <p className="mt-2 text-slate-500">Weather for the cities you follow.</p>
+        
+        <h1 className="max-w-xl text-4xl font-bold tracking-tighter sm:text-5xl">Weather for the cities you follow.</h1>
 
         <form onSubmit={addCity} className="mt-8 flex max-w-md gap-2">
           <input
@@ -81,6 +85,9 @@ export default function App() {
         {selected && <CityDetails city={selected} onClose={() => setSelected(null)} />}
       </div>
     </main>
+    <Footer />
+    </div>
   );
 }
+
 

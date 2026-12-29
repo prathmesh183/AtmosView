@@ -5,3 +5,33 @@
 body { background: #e9edf0; color: #15212f; }
 dialog { margin: auto; }
 dialog::backdrop { background: rgb(12 22 36 / 0.6); }
+
+.drift { animation: drift 14s ease-in-out infinite alternate; }
+.drift-slow { animation: drift 23s ease-in-out infinite alternate-reverse; }
+.spin { animation: spin 40s linear infinite; }
+.twinkle { animation: twinkle 3s ease-in-out infinite; }
+.shoot { animation: shoot 9s ease-in infinite; }
+.rain { animation: fall 0.8s linear infinite; }
+.snow { animation: snow 4s linear infinite; }
+.flash { animation: flash 7s linear infinite; }
+
+@keyframes drift { from { transform: translateX(-18px); } to { transform: translateX(22px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes twinkle { 50% { opacity: 0.2; } }
+@keyframes shoot { 0%, 88% { opacity: 0; transform: translate(0, 0); } 90% { opacity: 1; } 96%, 100% { opacity: 0; transform: translate(90px, 40px); } }
+@keyframes fall { from { transform: translateY(-20px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(45px); opacity: 0; } }
+@keyframes snow { from { transform: translate(0, -20px); opacity: 0; } 20% { opacity: 1; } to { transform: translate(14px, 55px); opacity: 0; } }
+@keyframes flash { 0%, 90%, 94%, 100% { opacity: 0; } 92%, 96% { opacity: 0.6; } }
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+
+main ul > li { animation: rise 0.5s ease-out backwards; transition: transform 0.25s, box-shadow 0.25s; }
+main ul > li:nth-child(2) { animation-delay: 0.08s; }
+main ul > li:nth-child(3) { animation-delay: 0.16s; }
+main ul > li:hover { transform: translateY(-6px); box-shadow: 0 18px 35px -18px rgb(21 33 47 / 0.45); }
+dialog[open], dialog dl > div { animation: rise 0.4s ease-out backwards; }
+dialog dl > div:nth-child(even) { animation-delay: 0.12s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .flash, .shoot { opacity: 0; }
+}

@@ -37,23 +37,41 @@ export default function Sky({ city }) {
       </defs>
       <rect width="300" height="180" fill={`url(#${id})`} />
       <path d="M30 145 C80 5 220 5 270 145" fill="none" stroke="white" strokeOpacity="0.35" strokeDasharray="2 6" />
-      {!isDay && [[40, 30], [90, 62], [150, 22], [215, 48], [262, 28], [122, 96]].map(([cx, cy]) => (
-        <circle key={cx} cx={cx} cy={cy} r="1.2" fill="white" />
+      {!isDay && condition === 'Clear' && <line className="shoot" x1="40" y1="25" x2="62" y2="35" stroke="white" strokeWidth="1.5" />}
+      {!isDay && [[40, 30], [90, 62], [150, 22], [215, 48], [262, 28], [122, 96]].map(([cx, cy], i) => (
+        <circle key={cx} className="twinkle" style={{ animationDelay: `${i * 0.5}s` }} cx={cx} cy={cy} r="1.4" fill="white" />
       ))}
-      <circle cx={x} cy={y} r="28" fill={isDay ? '#ffe3a1' : '#dce6ff'} opacity="0.22" />
-      <circle cx={x} cy={y} r="15" fill={isDay ? '#ffd36b' : '#eef2ff'} />
-      {condition !== 'Clear' && (
+      <g transform={`translate(${x} ${y})`}>
+        {isDay && condition === 'Clear' && (
+          <g className="spin" stroke="#ffe3a1" strokeWidth="2" strokeLinecap="round" opacity="0.7">
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
+              <line key={angle} y1="-22" y2="-32" transform={`rotate(${angle})`} />
+            ))}
+          </g>
+        )}
+        <circle r="28" fill={isDay ? '#ffe3a1' : '#dce6ff'} opacity="0.22" />
+        <circle r="15" fill={isDay ? '#ffd36b' : '#eef2ff'} />
+      </g>
+      {['Clouds', 'Rain', 'Drizzle', 'Thunderstorm', 'Snow'].includes(condition) && (
         <g fill="white" opacity={isDay ? 0.85 : 0.3}>
-          <path d="M50 92a18 18 0 0 1 30-16 24 24 0 0 1 44 6 14 14 0 0 1 2 28H56a10 10 0 0 1-6-18z" />
-          <path d="M172 70a14 14 0 0 1 24-12 19 19 0 0 1 35 5 11 11 0 0 1 1 22h-54a8 8 0 0 1-6-15z" />
+          <path className="drift" d="M50 92a18 18 0 0 1 30-16 24 24 0 0 1 44 6 14 14 0 0 1 2 28H56a10 10 0 0 1-6-18z" />
+          <path className="drift-slow" d="M172 70a14 14 0 0 1 24-12 19 19 0 0 1 35 5 11 11 0 0 1 1 22h-54a8 8 0 0 1-6-15z" />
         </g>
       )}
-      {(wet || snowy) && [62, 80, 98, 116, 184, 202, 220].map((dx, i) => (
-        <line key={dx} x1={dx} y1={118 + (i % 2) * 8} x2={dx - (snowy ? 0 : 5)} y2={snowy ? 119 + (i % 2) * 8 : 134 + (i % 2) * 8}
-          stroke="white" strokeWidth={snowy ? 5 : 2} strokeLinecap="round" />
+      {['Mist', 'Fog', 'Haze', 'Smoke', 'Dust'].includes(condition) && [70, 100, 130].map((fy, i) => (
+        <rect key={fy} className={i % 2 ? 'drift' : 'drift-slow'} x="10" y={fy} width="280" height="12" rx="6" fill="white" opacity="0.3" />
       ))}
+      {(wet || snowy) && [55, 72, 89, 106, 123, 180, 197, 214, 231].map((dx, i) => (
+        <g key={dx} className={snowy ? 'snow' : 'rain'} style={{ animationDelay: `-${(i * 0.37) % 2}s` }}>
+          {snowy
+            ? <circle cx={dx} cy="112" r={i % 2 ? 2 : 3} fill="white" />
+            : <line x1={dx} y1="112" x2={dx - 4} y2="126" stroke="white" strokeWidth="2" strokeLinecap="round" />}
+        </g>
+      ))}
+      {condition === 'Thunderstorm' && <rect className="flash" width="300" height="180" fill="white" opacity="0" />}
       <path d="M0 158 C60 135 110 150 160 156 S250 138 300 150 V180 H0Z" fill="#15212f" opacity="0.35" />
       <path d="M0 170 C70 152 140 176 210 164 S280 162 300 168 V180 H0Z" fill="#15212f" opacity="0.6" />
     </svg>
   );
 }
+
