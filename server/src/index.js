@@ -1,5 +1,6 @@
 import express from 'express';
 import { connectDatabase } from './config/db.js';
+import { errorHandler } from './middleware/errorHandler.js';
 import apiRoutes from './routes/api.js';
 import { startWeatherJob } from './jobs/refreshWeather.js';
 
@@ -15,11 +16,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api', apiRoutes);
 
 // Must come after all routes
-app.use((error, req, res, next) => {
-  const status = error.status || 500;
-  if (status === 500) console.error(error);
-  res.status(status).json({ error: status === 500 ? 'Something went wrong' : error.message });
-});
+app.use(errorHandler);
 
 try {
   await connectDatabase(process.env.MONGODB_URI);
@@ -29,4 +26,5 @@ try {
   console.error('Startup failed:', error.message);
   process.exit(1);
 }
+
 

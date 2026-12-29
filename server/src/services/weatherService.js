@@ -39,3 +39,12 @@ export async function fetchWeather(city) {
     },
   };
 }
+
+export async function fetchForecast(cityId) {
+  const params = new URLSearchParams({ id: cityId, units: 'metric', appid: process.env.OPENWEATHER_API_KEY });
+  const response = await fetch(`https://api.openweathermap.org/data/2.5/forecast?${params}`, {
+    signal: AbortSignal.timeout(8000),
+  }).catch(() => null);
+  if (!response?.ok) throw new HttpError(502, 'Forecast is unavailable right now');
+  return response.json();
+}

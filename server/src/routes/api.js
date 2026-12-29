@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import City from '../models/City.js';
-import { fetchWeather } from '../services/weatherService.js';
+import { fetchForecast, fetchWeather } from '../services/weatherService.js';
 import { HttpError } from '../utils/HttpError.js';
+import { summarizeForecast } from '../utils/summarizeForecast.js';
 
 const router = Router();
 
@@ -32,6 +33,22 @@ router.post('/cities', async (req, res) => {
   }
 });
 
+const forecastCache = new Map();
+
+router.get('/cities/:id/forecast', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) throw new HttpError(400, 'Invalid city id');
+  const city = await City.findById(req.params.id);
+  if (!city) throw new HttpError(404, 'City not found');
+
+  let cached = forecastCache.get(city.openWeatherId);
+  if (!cached || Date.now() - cached.savedAt > 30 * 60 * 1000) {
+    const data = summarizeForecast(await fetchForecast(city.openWeatherId));
+    cached = { data, savedAt: Date.now() };
+    forecastCache.set(city.openWeatherId, cached);
+  }
+  res.json(cached.data);
+});
+
 router.delete('/cities/:id', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) throw new HttpError(400, 'Invalid city id');
 
@@ -42,3 +59,4 @@ router.delete('/cities/:id', async (req, res) => {
 });
 
 export default router;
+

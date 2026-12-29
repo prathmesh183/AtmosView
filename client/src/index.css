@@ -35,3 +35,6 @@ dialog dl > div:nth-child(even) { animation-delay: 0.12s; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .flash, .shoot { opacity: 0; }
 }
+
+.draw { stroke-dasharray: 1; animation: draw 1.4s ease-out backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
