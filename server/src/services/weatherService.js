@@ -4,7 +4,7 @@ const API_URL = 'https://api.openweathermap.org/data/2.5/weather';
 
 export async function fetchWeather(city) {
   const params = new URLSearchParams({
-    q: city,
+    ...(typeof city === 'number' ? { id: city } : { q: city }),
     units: 'metric',
     appid: process.env.OPENWEATHER_API_KEY,
   });
@@ -48,3 +48,4 @@ export async function fetchForecast(cityId) {
   if (!response?.ok) throw new HttpError(502, 'Forecast is unavailable right now');
   return response.json();
 }
+

@@ -8,7 +8,7 @@ export async function refreshAllCities() {
   // One at a time to respect API limits; one failure must not stop the rest.
   for (const city of cities) {
     try {
-      const { weather } = await fetchWeather(`${city.name},${city.country}`);
+      const { weather } = await fetchWeather(city.openWeatherId);
       await City.updateOne({ _id: city._id }, { weather });
     } catch (error) {
       console.error(`Could not refresh ${city.name}: ${error.message}`);
@@ -22,3 +22,4 @@ export function startWeatherJob() {
   cron.schedule('0 * * * *', run); // every hour
   run(); // also refresh on startup
 }
+
