@@ -28,7 +28,7 @@ export default function Sky({ city }) {
   const id = `sky-${city._id}`;
 
   return (
-    <svg viewBox="0 0 300 180" className="block w-full" role="img" aria-label={`${description}, ${isDay ? 'daytime' : 'night'}`}>
+    <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 300 180" className="block w-full" role="img" aria-label={`${description}, ${isDay ? 'daytime' : 'night'}`}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor={top} />
@@ -71,7 +71,19 @@ export default function Sky({ city }) {
       {condition === 'Thunderstorm' && <rect className="flash" width="300" height="180" fill="white" opacity="0" />}
       <path d="M0 158 C60 135 110 150 160 156 S250 138 300 150 V180 H0Z" fill="#15212f" opacity="0.35" />
       <path d="M0 170 C70 152 140 176 210 164 S280 162 300 168 V180 H0Z" fill="#15212f" opacity="0.6" />
+      {isDay && condition === 'Clear' && [50, 95, 150, 205, 255].map((px, i) => (
+        <circle key={px} className="float" style={{ animationDelay: `-${i}s` }} cx={px} cy={70 + (i % 3) * 25} r="1.5" fill="white" />
+      ))}
+      {wet && [60, 110, 190, 240].map((px, i) => (
+        <ellipse key={px} className="splash" style={{ animationDelay: `-${i * 0.3}s` }} cx={px} cy="166" rx="6" ry="1.5" fill="none" stroke="white" />
+      ))}
+      {[34, 252, 266].map((tx) => (
+        <g key={tx} transform={`translate(${tx} 166)`}>
+          <path className="tree" d="M0-28L9-6H2V0H-2V-6H-9Z" fill="#15212f" />
+        </g>
+      ))}
     </svg>
   );
 }
+
 

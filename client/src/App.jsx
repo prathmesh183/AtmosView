@@ -4,6 +4,14 @@ import Header from './components/Header.jsx';
 import Footer from './components/Footer.jsx';
 import CityCard from './components/CityCard.jsx';
 import CityDetails from './components/CityDetails.jsx';
+import EmptyState from './components/EmptyState.jsx';
+
+function pageMood(city) {
+  if (!city) return 'day';
+  const hour = new Date(Date.now() + city.weather.timezone * 1000).getUTCHours();
+  if (hour < 5 || hour >= 20) return 'night';
+  return hour < 8 || hour >= 17 ? 'dusk' : 'day';
+}
 
 export default function App() {
   const [cities, setCities] = useState([]);
@@ -11,14 +19,26 @@ export default function App() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
-  const [selected, setSelected] = useState(null);
+  const [added, setAdded] = useState(false);
+  const [removingId, setRemovingId] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
 
   useEffect(() => {
-    request('/cities')
-      .then(setCities)
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+    const load = () =>
+      request('/cities')
+        .then(setCities)
+        .catch((err) => setError(err.message))
+        .finally(() => setLoading(false));
+    load();
+    const timer = setInterval(load, 5 * 60 * 1000);
+    return () => clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), 1500);
+    return () => clearTimeout(timer);
+  }, [added]);
 
   async function addCity(event) {
     event.preventDefault();
@@ -33,6 +53,7 @@ export default function App() {
       });
       setCities((current) => [...current, city]);
       setName('');
+      setAdded(true);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -42,52 +63,53 @@ export default function App() {
 
   async function removeCity(id) {
     setError('');
+    setRemovingId(id);
     try {
       await request(`/cities/${id}`, { method: 'DELETE' });
+      await new Promise((resolve) => setTimeout(resolve, 300)); // let the card fade out
       setCities((current) => current.filter((city) => city._id !== id));
     } catch (err) {
       setError(err.message);
+    } finally {
+      setRemovingId(null);
     }
   }
 
+  const selected = cities.find((city) => city._id === selectedId);
+  const stormy = cities.some((city) => city.weather.condition === 'Thunderstorm');
+
   return (
-    <div className="flex min-h-screen flex-col">
-    <Header />
-    <main className="flex-1 px-5 py-12">
-      <div className="mx-auto max-w-5xl">
-        
-        <h1 className="max-w-xl text-4xl font-bold tracking-tighter sm:text-5xl">Weather for the cities you follow.</h1>
+    <div className={`page ${pageMood(cities[0])} ${stormy ? 'stormy' : ''} flex min-h-screen flex-col`}>
+      <Header />
+      <main className="flex-1 px-5 py-12">
+        <div className="mx-auto max-w-5xl">
+          <h1 className="max-w-xl text-4xl font-bold tracking-tighter sm:text-5xl">Weather for the cities you follow.</h1>
+          <form onSubmit={addCity} className="mt-8 flex max-w-md gap-2">
+            <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Search for a city" aria-label="City name"
+              className="search min-w-0 flex-1 rounded-full bg-white px-5 py-3 outline-none" />
+            <button disabled={adding || loading} className="rounded-full bg-[#15212f] px-6 font-medium text-white transition active:scale-95 disabled:opacity-50">
+              {adding ? 'Adding...' : added ? '\u2713 Added' : 'Add city'}
+            </button>
+          </form>
 
-        <form onSubmit={addCity} className="mt-8 flex max-w-md gap-2">
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Search for a city"
-            aria-label="City name"
-            className="min-w-0 flex-1 rounded-full bg-white px-5 py-3 focus:outline-2 focus:outline-[#15212f]"
-          />
-          <button disabled={adding || loading} className="rounded-full bg-[#15212f] px-6 font-medium text-white disabled:opacity-50">
-            {adding ? 'Adding...' : 'Add city'}
-          </button>
-        </form>
+          {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
+          {loading && (
+            <div aria-label="Loading cities" className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((n) => <div key={n} className="shimmer h-96 rounded-3xl" />)}
+            </div>
+          )}
+          {!loading && !error && cities.length === 0 && <EmptyState />}
 
-        {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
-        {loading && <p className="mt-10 text-slate-500">Loading cities...</p>}
-        {!loading && !error && cities.length === 0 && (
-          <p className="mt-10 text-slate-500">Add your first city to get started.</p>
-        )}
-
-        <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {cities.map((city) => (
-            <CityCard key={city._id} city={city} onRemove={removeCity} onOpen={() => setSelected(city)} />
-          ))}
-        </ul>
-        {selected && <CityDetails city={selected} onClose={() => setSelected(null)} />}
-      </div>
-    </main>
-    <Footer />
+          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {cities.map((city) => (
+              <CityCard key={city._id} city={city} leaving={removingId === city._id}
+                onRemove={removeCity} onOpen={() => setSelectedId(city._id)} />
+            ))}
+          </ul>
+          {selected && <CityDetails city={selected} onClose={() => setSelectedId(null)} />}
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }
-
-
