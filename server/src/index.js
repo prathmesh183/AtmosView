@@ -22,6 +22,7 @@ app.use(errorHandler);
 
 try {
   if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET is missing from .env');
+  if (!process.env.OPENWEATHER_API_KEY) throw new Error('OPENWEATHER_API_KEY is missing from .env');
   await connectDatabase(process.env.MONGODB_URI);
   startWeatherJob();
   app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));

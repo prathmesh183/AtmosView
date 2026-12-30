@@ -17,6 +17,7 @@ export default function App({ onLogout }) {
   const [cities, setCities] = useState([]);
   const [name, setName] = useState('');
   const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
@@ -26,8 +27,11 @@ export default function App({ onLogout }) {
   useEffect(() => {
     const load = () =>
       request('/cities')
-        .then(setCities)
-        .catch((err) => setError(err.message))
+        .then((data) => {
+          setCities(data);
+          setLoadError('');
+        })
+        .catch((err) => setLoadError(err.message))
         .finally(() => setLoading(false));
     load();
     const timer = setInterval(load, 5 * 60 * 1000);
@@ -92,13 +96,13 @@ export default function App({ onLogout }) {
             </button>
           </form>
 
-          {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
+          {(error || loadError) && <p role="alert" className="mt-3 text-red-700">{error || loadError}</p>}
           {loading && (
             <div aria-label="Loading cities" className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((n) => <div key={n} className="shimmer h-96 rounded-3xl" />)}
             </div>
           )}
-          {!loading && !error && cities.length === 0 && <EmptyState />}
+          {!loading && !loadError && cities.length === 0 && <EmptyState />}
 
           <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {cities.map((city) => (

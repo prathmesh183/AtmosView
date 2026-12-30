@@ -4,6 +4,8 @@ A weather dashboard for the cities you follow, with live sky scenes, hourly and 
 
 **Stack:** React, Vite, Tailwind CSS, Node.js, Express, MongoDB, OpenWeatherMap.
 
+**Note:** register an account in the app first. City and weather endpoints, including `/api/weather/:city`, need a login token.
+
 ## Features
 - Add, view and remove tracked cities
 - Details: humidity, wind speed, sunrise and sunset
@@ -17,7 +19,7 @@ Requires Node.js 22.12+, a MongoDB database and an OpenWeatherMap API key.
 Backend:
 
     cd server
-    cp .env.example .env    (then fill in your values)
+    cp .env.example .env    # then fill in your values
     npm install
     npm start
 
